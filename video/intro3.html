@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+  html, body { margin: 0; width: 1280px; height: 720px; overflow: hidden; background: #07060c; }
+  #stage { position: relative; width: 1280px; height: 720px; overflow: hidden; font-family: Consolas, 'Courier New', monospace; color: #e0def4;
+    background: radial-gradient(ellipse at 25% 15%, #2d2548 0%, #171424 45%, #07060c 100%); }
+  #fx { position: absolute; inset: 0; }
+  #cam { position: absolute; inset: 0; transform-origin: 50% 50%; }
+  .scene { position: absolute; inset: 0; opacity: 0; }
+  .c { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; }
+  .ch { display: inline-block; white-space: pre; will-change: transform, opacity; }
+  .glow { text-shadow: 0 0 18px rgba(196,167,231,0.55), 0 0 40px rgba(156,207,216,0.25); }
+  h1 { margin: 0; font-size: 110px; letter-spacing: 0.08em; color: #c4a7e7; font-weight: 700; }
+  .sub { font-size: 24px; color: #908caa; margin: 10px 0 0; }
+  .label { position: absolute; top: 34px; left: 60px; font-size: 22px; color: #9ccfd8; letter-spacing: 0.14em; }
+  .win { background: rgba(14,12,22,0.96); border: 1px solid #31748f; border-radius: 6px; box-shadow: 0 0 32px rgba(156,207,216,0.18); overflow: hidden; position: relative; }
+  .bar { padding: 9px 14px; border-bottom: 1px solid #31748f; color: #9ccfd8; font-size: 16px; display: flex; justify-content: space-between; }
+  pre { margin: 0; padding: 16px 18px; font-family: Consolas, 'Courier New', monospace; font-size: 20px; line-height: 1.55; color: #9ccfd8; white-space: pre-wrap; min-height: 300px; }
+  .scanline { position: absolute; left: 0; right: 0; height: 60px; pointer-events: none; background: linear-gradient(180deg, rgba(156,207,216,0), rgba(156,207,216,0.12), rgba(156,207,216,0)); }
+  .card { background: rgba(14,12,22,0.96); border: 1px solid #31748f; border-radius: 6px; padding: 22px 24px; box-shadow: 0 0 28px rgba(156,207,216,0.14); }
+  .prop { display: flex; justify-content: space-between; align-items: center; background: rgba(14,12,22,0.96); border: 1px solid #31748f; border-radius: 6px; padding: 16px 20px; margin: 12px 0; font-size: 23px; width: 780px; position: relative; overflow: hidden; }
+  .btn { border: 1px solid #9ccfd8; color: #9ccfd8; padding: 7px 18px; border-radius: 3px; font-size: 18px; position: relative; overflow: hidden; }
+  .btn.on { background: #9ccfd8; color: #07060c; font-weight: 700; }
+  .no { color: #eb6f92; font-size: 18px; border: 1px solid #eb6f92; padding: 7px 14px; border-radius: 3px; }
+  .lvlbar { height: 16px; background: #2a2640; border-radius: 3px; overflow: hidden; margin: 10px 0 18px; border: 1px solid #3a3556; }
+  .lvlfill { height: 100%; width: 0%; background: linear-gradient(90deg, #9ccfd8, #c4a7e7); box-shadow: 0 0 16px #c4a7e7; }
+  .jr { font-size: 19px; color: #e0def4; margin: 7px 0; height: 26px; }
+  .jr b { color: #f6c177; font-weight: normal; }
+  .ring { position: absolute; left: 50%; top: 50%; border-radius: 50%; border: 2px solid rgba(156,207,216,0.5); transform: translate(-50%, -50%); }
+  #trans { position: absolute; inset: 0; pointer-events: none; }
+  .tb { position: absolute; left: 0; width: 1280px; height: 72px; background: linear-gradient(90deg, #31748f, #c4a7e7); transform: scaleX(0); }
+  #scan { position: absolute; inset: 0; pointer-events: none; background-image: repeating-linear-gradient(0deg, rgba(0,0,0,0.22) 0 1px, transparent 1px 3px); }
+  #vig { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at center, rgba(0,0,0,0) 55%, rgba(0,0,0,0.65) 100%); }
+  #flash { position: absolute; inset: 0; background: #e0def4; opacity: 0; pointer-events: none; }
+  #subs { position: absolute; left: 0; right: 0; bottom: 38px; text-align: center; pointer-events: none; }
+  #subs span { display: inline-block; font-family: 'Segoe UI', Arial, sans-serif; font-size: 27px; font-weight: 600; color: #ffffff; background: rgba(7,6,12,0.72); padding: 6px 16px; border-radius: 4px; line-height: 1.3; max-width: 1080px; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="fx" width="1280" height="720"></canvas>
+  <div id="cam">
+
+    <!-- 1: title -->
+    <div class="scene" id="s1">
+      <div class="c" style="top:42%">
+        <div style="position:relative;width:360px;height:360px">
+          <div class="ring" id="r1" style="width:340px;height:340px;border-color:rgba(156,207,216,0.35)"></div>
+          <div class="ring" id="r2" style="width:420px;height:420px;border-style:dashed;border-color:rgba(196,167,231,0.3)"></div>
+          <svg id="planet" width="250" height="250" viewBox="0 0 200 200" style="position:absolute;left:55px;top:55px">
+            <defs><radialGradient id="pl" cx="36%" cy="30%" r="75%"><stop offset="0%" stop-color="#ffd9e6"/><stop offset="42%" stop-color="#eb6f92"/><stop offset="100%" stop-color="#4a2140"/></radialGradient></defs>
+            <circle cx="100" cy="100" r="60" fill="url(#pl)"/>
+            <ellipse cx="100" cy="104" rx="92" ry="20" transform="rotate(-16 100 104)" fill="none" stroke="#9ccfd8" stroke-width="5" opacity="0.9"/>
+            <g><ellipse cx="84" cy="98" rx="4.5" ry="6" fill="#2a1530"/><ellipse cx="116" cy="98" rx="4.5" ry="6" fill="#2a1530"/><circle cx="86" cy="95" r="1.6" fill="#fff"/><circle cx="118" cy="95" r="1.6" fill="#fff"/><path d="M92 117 Q100 124 108 117" fill="none" stroke="#2a1530" stroke-width="3" stroke-linecap="round"/></g>
+            <circle cx="158" cy="44" r="11" fill="#c4a7e7"/>
+          </svg>
+        </div>
+        <h1 id="t1" class="glow" style="margin-top:6px"></h1>
+        <p class="sub" id="sub1"></p>
+        <p style="margin:14px 0 0"><span id="beta" style="border:1px solid #f6c177;color:#f6c177;padding:4px 14px;border-radius:3px;font-size:20px;display:inline-block">BETA</span></p>
+      </div>
+    </div>
+
+    <!-- 2: problem -->
+    <div class="scene" id="s2">
+      <div class="ch-word" id="w1" style="position:absolute;left:150px;top:180px;font-size:60px;color:#eb6f92">Slow?</div>
+      <div class="ch-word" id="w2" style="position:absolute;left:820px;top:150px;font-size:56px;color:#f6c177">Hot?</div>
+      <div class="ch-word" id="w3" style="position:absolute;left:260px;top:480px;font-size:52px;color:#9ccfd8">Full disk?</div>
+      <div class="ch-word" id="w4" style="position:absolute;left:800px;top:470px;font-size:52px;color:#c4a7e7">Strange network?</div>
+      <div id="w5" style="position:absolute;left:0;width:1280px;text-align:center;top:320px;font-size:46px;color:#e0def4"></div>
+    </div>
+
+    <!-- 3: read -->
+    <div class="scene" id="s3">
+      <div class="label" id="lab3">1 · READ</div>
+      <div class="c" style="top:50%">
+        <div class="win" id="win3" style="width:720px">
+          <div class="bar"><span>Lyra · PC info</span><span>read-only</span></div>
+          <pre id="pre3"></pre>
+          <div class="scanline" id="scl3"></div>
+        </div>
+        <div style="width:720px;margin-top:14px">
+          <div style="display:flex;justify-content:space-between;font-size:18px;color:#908caa"><span>collecting</span><span id="pct3">0%</span></div>
+          <div class="lvlbar" style="height:10px"><div class="lvlfill" id="bar3" style="width:0%"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4: check -->
+    <div class="scene" id="s4">
+      <div class="label" id="lab4">2 · CHECK</div>
+      <div class="c" style="top:46%">
+        <div style="display:flex;align-items:center;gap:20px">
+          <div class="win" id="win4a" style="width:470px"><div class="bar"><span>report</span></div><pre id="rep4" style="min-height:300px"></pre></div>
+          <svg width="120" height="120" viewBox="0 0 120 120"><path id="arrow" d="M10 60 L100 60 M80 40 L104 60 L80 80" fill="none" stroke="#f6c177" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <div class="win" id="win4b" style="width:470px"><div class="bar"><span>prompt for any AI agent</span></div><pre id="pr4" style="min-height:300px"></pre></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5: fix with consent -->
+    <div class="scene" id="s5">
+      <div class="label" id="lab5">3 · FIX</div>
+      <div class="c" style="top:46%">
+        <div class="prop" id="p1"><span>Clear temporary files (about 2 GB)</span><span class="btn" id="b1">Approve</span></div>
+        <div class="prop" id="p2"><span>Update the graphics driver</span><span class="btn" id="b2">Approve</span></div>
+        <div class="prop" id="p3"><span>Turn off antivirus protection</span><span class="no">Refused</span></div>
+        <p style="font-size:21px;color:#908caa;margin:20px 0 0">Every change waits for your yes.</p>
+      </div>
+    </div>
+
+    <!-- 6: progress -->
+    <div class="scene" id="s6">
+      <div class="label" id="lab6">PROGRESS</div>
+      <div class="c" style="top:46%">
+        <div class="card" style="width:880px;display:flex;gap:30px;align-items:center">
+          <svg id="av6" width="190" height="190" viewBox="0 0 200 200">
+            <circle cx="100" cy="100" r="60" fill="url(#pl)"/>
+            <ellipse cx="100" cy="104" rx="92" ry="20" transform="rotate(-16 100 104)" fill="none" stroke="#9ccfd8" stroke-width="5" opacity="0.9"/>
+            <g><ellipse cx="84" cy="98" rx="4.5" ry="6" fill="#2a1530"/><ellipse cx="116" cy="98" rx="4.5" ry="6" fill="#2a1530"/><path d="M92 117 Q100 124 108 117" fill="none" stroke="#2a1530" stroke-width="3" stroke-linecap="round"/></g>
+            <circle cx="158" cy="44" r="11" fill="#c4a7e7"/>
+          </svg>
+          <div style="flex:1">
+            <div style="font-size:34px;color:#c4a7e7">Lyra</div>
+            <div style="font-size:21px;color:#908caa">Level <span id="lvlnum">0</span>% · Operator</div>
+            <div class="lvlbar"><div class="lvlfill" id="lvlfill"></div></div>
+            <div class="jr" id="j1"></div>
+            <div class="jr" id="j2"></div>
+            <div class="jr" id="j3"></div>
+          </div>
+        </div>
+        <p style="font-size:21px;color:#908caa;margin:20px 0 0">Lyra keeps a journal of what was done.</p>
+      </div>
+    </div>
+
+    <!-- 7: end -->
+    <div class="scene" id="s7">
+      <div class="c" style="top:44%">
+        <div style="position:relative;width:700px;height:200px">
+          <div class="ring" id="e1" style="width:200px;height:200px;border-color:rgba(156,207,216,0.6)"></div>
+          <div class="ring" id="e2" style="width:200px;height:200px;border-color:rgba(196,167,231,0.5)"></div>
+          <div class="ring" id="e3" style="width:200px;height:200px;border-color:rgba(246,193,119,0.5)"></div>
+        </div>
+        <h1 id="t7" class="glow" style="font-size:64px;margin-top:-120px;color:#e0def4;white-space:pre"></h1>
+        <p id="t7b" style="font-size:36px;color:#9ccfd8;margin:18px 0 0;font-weight:700"></p>
+        <p class="sub" style="margin-top:22px">Lyra · beta · built with Claude</p>
+      </div>
+    </div>
+  </div>
+
+  <div id="trans"></div>
+  <div id="flash"></div>
+  <div id="scan"></div>
+  <div id="vig"></div>
+  <div id="subs"><span id="subtext"></span></div>
+</div>
+
+<script src="timeline.js"></script>
+<script>
+  const T = parseFloat(new URLSearchParams(location.search).get('t') || '0');
+  const $ = id => document.getElementById(id);
+  const clamp = x => Math.max(0, Math.min(1, x));
+  const easeOutBack = x => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); };
+  const easeOutExpo = x => x >= 1 ? 1 : 1 - Math.pow(2, -10 * x);
+  const seeded = i => { const s = Math.sin(i * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
+  const pop = (t0, l, d) => easeOutBack(clamp((l - t0) / (d || 0.5)));
+  const expo = (t0, l, d) => easeOutExpo(clamp((l - t0) / (d || 0.6)));
+
+  function letters(el, text) {
+    el.innerHTML = '';
+    const arr = [];
+    for (const ch of text) {
+      const s = document.createElement('span');
+      s.className = 'ch';
+      s.textContent = ch;
+      el.appendChild(s);
+      arr.push(s);
+    }
+    return arr;
+  }
+  const L1 = letters($('t1'), 'LYRA');
+  const L7 = letters($('t7'), 'Read-only by default.');
+  const SUB1 = 'An AI assistant for your PC';
+  const TB = 'Nothing changes without your yes.';
+  const W5 = 'Where do you even start?';
+
+  // Scene windows come from the audio timeline. l = seconds since the scene started.
+  const S = {};
+  TL.scenes.forEach(s => { S[s.id] = s; });
+  const ids = TL.scenes.map(s => s.id);
+  const lt = id => T - S[id].start;
+  const cur = ids.find(id => T >= S[id].start && T < S[id].start + S[id].dur) || ids[ids.length - 1];
+
+  ids.forEach(id => {
+    const s = S[id], l = T - s.start;
+    const o = Math.max(0, Math.min(1, l / 0.35, (s.dur - l) / 0.35));
+    $(id).style.opacity = (T < s.start ? 0 : o).toFixed(3);
+  });
+
+  // Transition wipes and flashes at each scene start.
+  const tr = $('trans');
+  tr.innerHTML = '';
+  ids.slice(1).forEach(id => {
+    const b = S[id].start;
+    for (let k = 0; k < 6; k++) {
+      const d = document.createElement('div');
+      d.className = 'tb';
+      d.style.top = (k * 120 - 20) + 'px';
+      d.style.transformOrigin = (k % 2 ? 'right' : 'left') + ' center';
+      const p = (T - (b - 0.35 - k * 0.03)) / 0.6;
+      const v = p <= 0 || p >= 1 ? 0 : (p < 0.5 ? p * 2 : (1 - p) * 2);
+      d.style.transform = 'scaleX(' + v.toFixed(3) + ')';
+      tr.appendChild(d);
+    }
+  });
+  let flashA = 0, punch = 0;
+  ids.forEach(id => {
+    const dt = T - S[id].start;
+    if (dt >= 0 && dt < 0.2) flashA = Math.max(flashA, 0.3 * (1 - dt / 0.2));
+    if (dt >= 0 && dt < 0.5) punch = Math.max(punch, 0.04 * (1 - dt / 0.5));
+  });
+  $('flash').style.opacity = flashA.toFixed(3);
+
+  // Camera drift, a punch-in on each cut, and a shake on the refusal.
+  const shake = (lt('s5') > 7.4 && lt('s5') < 7.9) ? Math.sin(T * 90) * 3 : 0;
+  $('cam').style.transform = 'translate(' + (6 * Math.sin(T * 0.4) + shake).toFixed(2) + 'px,' + (3 * Math.cos(T * 0.5)).toFixed(2) + 'px) scale(' + (1 + 0.03 * Math.sin(T * 0.6) + punch).toFixed(4) + ')';
+
+  // Canvas particles.
+  const cv = $('fx'), cx = cv.getContext('2d');
+  cx.clearRect(0, 0, 1280, 720);
+  const N = 90;
+  const P = [];
+  for (let i = 0; i < N; i++) {
+    P.push({ x: seeded(i) * 1280, y: seeded(i + 500) * 720, vx: (seeded(i + 900) - 0.5) * 70, vy: -15 - seeded(i + 1300) * 40, r: 0.8 + seeded(i + 1700) * 2.2, c: seeded(i + 2100) > 0.5 ? '156,207,216' : '196,167,231' });
+  }
+  const pts = P.map(p => ({
+    x: ((p.x + p.vx * T) % 1280 + 1280) % 1280,
+    y: ((p.y + p.vy * T) % 720 + 720) % 720,
+    r: p.r, c: p.c, a: 0.25 + 0.55 * (0.5 + 0.5 * Math.sin(T * 2 + p.x))
+  }));
+  pts.forEach((p, i) => {
+    cx.beginPath(); cx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+    cx.fillStyle = 'rgba(' + p.c + ',' + p.a.toFixed(3) + ')'; cx.fill();
+    for (let j = i + 1; j < Math.min(pts.length, i + 4); j++) {
+      const q = pts[j], d = Math.hypot(p.x - q.x, p.y - q.y);
+      if (d < 120) {
+        cx.beginPath(); cx.moveTo(p.x, p.y); cx.lineTo(q.x, q.y);
+        cx.strokeStyle = 'rgba(156,207,216,' + (0.14 * (1 - d / 120)).toFixed(3) + ')'; cx.lineWidth = 1; cx.stroke();
+      }
+    }
+  });
+
+  // Scene 1: planet, rings, title letters, glitch.
+  const l1 = lt('s1');
+  $('r1').style.transform = 'translate(-50%,-50%) rotate(' + (T * 40).toFixed(1) + 'deg)';
+  $('r2').style.transform = 'translate(-50%,-50%) rotate(' + (-T * 24).toFixed(1) + 'deg)';
+  $('planet').style.transform = 'translateY(' + (Math.sin(T * 2.2) * 8).toFixed(1) + 'px) rotate(' + (Math.sin(T * 1.3) * 7).toFixed(1) + 'deg)';
+  L1.forEach((s, i) => {
+    const t0 = 0.2 + i * 0.09;
+    const p = pop(t0, l1, 0.55);
+    s.style.transform = 'translateY(' + ((1 - p) * 60).toFixed(1) + 'px) scale(' + (0.6 + 0.4 * p).toFixed(3) + ')';
+    s.style.opacity = clamp((l1 - t0) / 0.2).toFixed(3);
+  });
+  const glitch = (l1 > 0.9 && l1 < 1.15) ? 6 : 0;
+  $('t1').style.textShadow = glitch ? (glitch + 'px 0 #eb6f92, ' + (-glitch) + 'px 0 #9ccfd8, 0 0 18px rgba(196,167,231,0.55)') : '';
+  $('sub1').textContent = SUB1.slice(0, Math.round(SUB1.length * clamp((l1 - 1.2) / 1.6)));
+  $('beta').style.transform = 'scale(' + (1 + 0.06 * Math.sin(T * 6)).toFixed(3) + ')';
+
+  // Scene 2: words fly in, then the question settles.
+  const l2 = lt('s2');
+  [['w1', -400, -200, 0.4], ['w2', 500, -260, 0.7], ['w3', -380, 300, 1.0], ['w4', 480, 320, 1.3]].forEach(([id, dx, dy, t0]) => {
+    const p = expo(t0, l2, 0.7);
+    const el = $(id);
+    el.style.transform = 'translate(' + (dx * (1 - p)).toFixed(1) + 'px,' + (dy * (1 - p)).toFixed(1) + 'px) rotate(' + ((1 - p) * 25).toFixed(1) + 'deg)';
+    el.style.opacity = clamp((l2 - t0) / 0.25).toFixed(3);
+    el.style.filter = 'blur(' + ((1 - p) * 6).toFixed(2) + 'px)';
+  });
+  const w5 = $('w5');
+  w5.textContent = W5.slice(0, Math.round(W5.length * clamp((l2 - 3.6) / 1.6)));
+  w5.style.opacity = clamp((l2 - 3.4) / 0.4).toFixed(3);
+
+  // Scene 3: terminal lines appear one by one, sweep line, progress bar.
+  const l3 = lt('s3');
+  const L3 = ['Windows 11 · build 26300', 'Activation: Licensed', 'CPU: 8 cores / 16 threads', 'RAM: 32 GB in 2 modules', 'GPU: driver installed, status OK', 'Disks: 2 drives, status OK', 'Antivirus: real-time protection ON', 'Network: 1 Gbps Ethernet, link up', 'Startup: 20 programs listed'];
+  const n3 = Math.max(0, Math.min(L3.length, Math.floor((l3 - 1.0) / 0.9) + 1));
+  $('pre3').textContent = L3.slice(0, n3).join('\n');
+  $('win3').style.transform = 'scale(' + (0.85 + 0.15 * pop(0.1, l3, 0.6)).toFixed(3) + ')';
+  $('win3').style.opacity = clamp(l3 / 0.3).toFixed(3);
+  $('scl3').style.top = (((l3 - 1) * 240) % 420).toFixed(1) + 'px';
+  const pr3 = clamp((l3 - 1.0) / 7.5);
+  $('bar3').style.width = (pr3 * 100).toFixed(1) + '%';
+  $('pct3').textContent = Math.round(pr3 * 100) + '%';
+  $('lab3').style.transform = 'translateX(' + ((1 - expo(0, l3, 0.5)) * -120).toFixed(1) + 'px)';
+
+  // Scene 4: report and prompt cards, arrow draws, prompt types with a cursor.
+  const l4 = lt('s4');
+  const rep = ['Antivirus: ON', 'Disk C: 400 GB free', 'Memory: 14 of 32 GB used', 'Startup: 20 programs', 'Network: 1 Gbps, OK'];
+  const nr = Math.max(0, Math.min(rep.length, Math.floor((l4 - 0.5) / 0.6) + 1));
+  $('rep4').textContent = rep.slice(0, nr).join('\n');
+  $('win4a').style.transform = 'translateX(' + ((1 - expo(0.1, l4, 0.6)) * -200).toFixed(1) + 'px)';
+  $('win4a').style.opacity = clamp((l4 - 0.1) / 0.3).toFixed(3);
+  $('win4b').style.transform = 'translateX(' + ((1 - expo(0.3, l4, 0.6)) * 200).toFixed(1) + 'px)';
+  $('win4b').style.opacity = clamp((l4 - 0.3) / 0.3).toFixed(3);
+  $('arrow').style.strokeDasharray = 220;
+  $('arrow').style.strokeDashoffset = ((1 - clamp((l4 - 1.2) / 0.8)) * 220).toFixed(1);
+  const promptFull = 'You are an AI agent helping with a Windows PC.\n1. Analyse first. Change nothing yet.\n2. List problems by importance.\n3. Show each exact command.\n4. Wait for my yes before each change.';
+  const pn = Math.round(promptFull.length * clamp((l4 - 2.5) / 6));
+  const cursor = (Math.floor(T * 3) % 2) ? '▌' : ' ';
+  $('pr4').textContent = promptFull.slice(0, pn) + (pn < promptFull.length ? cursor : '');
+  $('lab4').style.transform = 'translateX(' + ((1 - expo(0, l4, 0.5)) * -120).toFixed(1) + 'px)';
+
+  // Scene 5: approvals slide in, buttons pulse, refusal shakes.
+  const l5 = lt('s5');
+  [['p1', 0.2], ['p2', 0.6], ['p3', 1.0]].forEach(([id, t0]) => {
+    const p = expo(t0, l5, 0.6);
+    $(id).style.transform = 'translateX(' + ((1 - p) * 400).toFixed(1) + 'px)';
+    $(id).style.opacity = clamp((l5 - t0) / 0.2).toFixed(3);
+  });
+  const on1 = l5 >= 4.0, on2 = l5 >= 6.0;
+  const b1 = $('b1'), b2 = $('b2');
+  b1.className = 'btn' + (on1 ? ' on' : '');
+  b1.textContent = on1 ? '✓ Approved' : 'Approve';
+  b2.className = 'btn' + (on2 ? ' on' : '');
+  b2.textContent = on2 ? '✓ Approved' : 'Approve';
+  b1.style.transform = 'scale(' + ((l5 >= 4.0 && l5 < 4.4) ? (1 + 0.12 * Math.sin((l5 - 4.0) / 0.4 * Math.PI)) : 1).toFixed(3) + ')';
+  b2.style.transform = 'scale(' + ((l5 >= 6.0 && l5 < 6.4) ? (1 + 0.12 * Math.sin((l5 - 6.0) / 0.4 * Math.PI)) : 1).toFixed(3) + ')';
+  $('p3').style.transform = 'translateX(' + (((l5 > 7.5 && l5 < 8.1) ? Math.sin((l5 - 7.5) * 60) * 10 : 0) + (1 - expo(1.0, l5, 0.6)) * 400).toFixed(1) + 'px)';
+  $('lab5').style.transform = 'translateX(' + ((1 - expo(0, l5, 0.5)) * -120).toFixed(1) + 'px)';
+
+  // Scene 6: counter climbs to 45%, bar fills, journal lines slide in.
+  const l6 = lt('s6');
+  const lv = Math.round(45 * expo(0.8, l6, 4.0));
+  $('lvlnum').textContent = lv;
+  $('lvlfill').style.width = lv + '%';
+  [['j1', 'Read the PC: <b>done</b>', 5.0], ['j2', 'Built a diagnosis prompt: <b>done</b>', 6.2], ['j3', 'Level now <b>45%</b>, stage Operator', 7.4]].forEach(([id, txt, t0]) => {
+    const el = $(id);
+    el.innerHTML = l6 >= t0 ? txt : '';
+    el.style.transform = 'translateX(' + ((1 - expo(t0, l6, 0.5)) * 80).toFixed(1) + 'px)';
+    el.style.opacity = clamp((l6 - t0) / 0.2).toFixed(3);
+  });
+  $('av6').style.transform = 'translateY(' + (Math.sin(T * 2.2) * 8).toFixed(1) + 'px) rotate(' + (Math.sin(T * 1.2) * 8).toFixed(1) + 'deg)';
+  $('lab6').style.transform = 'translateX(' + ((1 - expo(0, l6, 0.5)) * -120).toFixed(1) + 'px)';
+
+  // Scene 7: letters pop, closing line types, rings pulse out.
+  const l7 = lt('s7');
+  L7.forEach((s, i) => {
+    const t0 = 0.2 + i * 0.05;
+    const p = pop(t0, l7, 0.45);
+    s.style.transform = 'translateY(' + ((1 - p) * 50).toFixed(1) + 'px) scale(' + (0.7 + 0.3 * p).toFixed(3) + ')';
+    s.style.opacity = clamp((l7 - t0) / 0.15).toFixed(3);
+  });
+  $('t7b').textContent = TB.slice(0, Math.round(TB.length * clamp((l7 - 2.0) / 1.8)));
+  ['e1', 'e2', 'e3'].forEach((id, k) => {
+    const ph = (((l7 - 0.5 - k * 0.5) % 1.5) + 1.5) % 1.5 / 1.5;
+    $(id).style.transform = 'translate(-50%,-50%) scale(' + (1 + ph * 2.2).toFixed(3) + ')';
+    $(id).style.opacity = (1 - ph).toFixed(3);
+  });
+  $('s7').style.filter = 'hue-rotate(' + (l7 * 6).toFixed(1) + 'deg)';
+  $('scan').style.backgroundPositionY = (T * 120).toFixed(1) + 'px';
+
+  // Subtitles from the timed cues.
+  const cue = TL.cues.find(c => T >= c.start && T < c.end);
+  $('subtext').textContent = cue ? cue.text : '';
+  $('subs').style.opacity = cue ? 1 : 0;
+</script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+*.exe
+*.dll
+*.mp4
+*.mp3
+*.wav
+*.png
+frames*/
+node_modules/
+voice2/
+*.log
+*.WebView2/
+webview2/

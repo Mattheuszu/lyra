@@ -1,0 +1,57 @@
+# Lyra
+
+Lyra is a PC assistant built with Claude. It is in **beta**.
+
+Lyra reads your Windows PC first and changes nothing. It turns the report into a ready prompt. You paste that prompt into any AI agent, and the agent analyses the PC, ranks the problems and explains each fix in plain words. Every change waits for your explicit yes.
+
+## What is in this repository
+
+| Path | What it is |
+|---|---|
+| `app/LyraApp.cs` | Main WinForms program (WebView2 window with the Lyra character sheet and quick-action buttons). |
+| `app/Lyra.cs`, `app/LyraInfo.cs`, `app/LyraInfo.ps1` | Earlier launcher and info-report programs. |
+| `app/Lyra.ico` | Icon. |
+| `tools/brave_check.js` | Small puppeteer-core check that drives Brave on a test page. |
+| `video/` | Scripts and files for the animated intro video: HTML scene, timed narration timeline, subtitles, voice generator, music generator, and the 60 fps renderer and mixer. |
+
+Compiled `.exe` files, WebView2 runtime DLLs, rendered frames, audio and MP4 files are not stored in the repository.
+
+## Build the app
+
+The app is compiled with the .NET Framework C# compiler that ships with Windows. The WebView2 DLLs (`Microsoft.Web.WebView2.Core.dll`, `Microsoft.Web.WebView2.WinForms.dll`, `WebView2Loader.dll`) must be next to the executable.
+
+```powershell
+csc /nologo /target:winexe /r:System.Windows.Forms.dll /r:System.Drawing.dll /r:Microsoft.Web.WebView2.Core.dll /r:Microsoft.Web.WebView2.WinForms.dll /win32icon:Lyra.ico /out:LyraApp.exe LyraApp.cs
+```
+
+Run it from the folder that contains the WebView2 DLLs. Buttons that need administrator rights (Security checks, Wi-Fi report) trigger a UAC prompt, and you must approve it yourself.
+
+## Safety rules
+
+- Read-only by default.
+- No change happens without an explicit yes, and each fix shows its exact command first.
+- Some actions are refused outright, for example turning off antivirus or activating Windows through unofficial tools.
+- Lyra never asks for, stores or prints passwords, router passwords, API keys or tokens.
+
+## Progress journal
+
+Lyra keeps a journal and a progress level in percent. Small tasks add 1–3%, large work adds 5%. Mistakes are written to the journal as lessons and never lower the level.
+
+## Video
+
+`video/` contains the pipeline for the intro video:
+
+1. `voice2.py` generates timed narration with ElevenLabs (`with-timestamps` endpoint). It reads the API key from the `ELEVENLABS_API_KEY` environment variable and never writes it to disk. It writes `timeline.json`, `timeline.js` and the SRT subtitles.
+2. `intro3.html` is the animated scene page. It uses `timeline.js` for timing and draws burned-in subtitles.
+3. `render60v3.ps1` captures frames from headless Chromium at 60 fps.
+4. `mix_v3.ps1` combines the frames with the narration and music using ffmpeg.
+
+Paths inside the scripts point to the machine where the video was made. Adjust them before running elsewhere.
+
+## Status
+
+Beta. Not yet verified: the Wi-Fi report button, and the Lyra character sheet's diagnosis prompt when run in a live browser session.
+
+## License
+
+Not chosen yet. Until a license is added, all rights are reserved by the author.
