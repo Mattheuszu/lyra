@@ -54,4 +54,4 @@ Beta. Not yet verified: the Wi-Fi report button, and the Lyra character sheet's 
 
 ## License
 
-Not chosen yet. Until a license is added, all rights are reserved by the author.
+MIT. See [LICENSE](LICENSE).
