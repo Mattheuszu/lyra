@@ -23,7 +23,7 @@ When something goes wrong, note what happened and why. If a rule would have prev
 ## Repository map
 
 - `app/LyraApp.cs`: main WinForms program. `Checks` holds the check list; admin checks go through `RunElevated` (one UAC prompt).
-- `app/LyraInfo.ps1`: read-only PC report, no admin rights. The skill uses it.
+- `app/LyraInfo.ps1`: read-only PC report, no admin rights. The skill and `PcReport.cs` use it.
 - `.claude/`: the skill, the guard hook and its tests.
 - `video/`: intro video pipeline. `tools/`: small checks.
 

@@ -9,7 +9,8 @@ Lyra reads your Windows PC first and changes nothing. It turns the report into a
 | Path | What it is |
 |---|---|
 | `app/LyraApp.cs` | Main WinForms program (WebView2 window with the Lyra character sheet and quick-action buttons). |
-| `app/Lyra.cs`, `app/LyraInfo.cs`, `app/LyraInfo.ps1` | Earlier launcher and info-report programs. |
+| `app/PcReport.cs`, `app/LyraInfo.ps1` | The read-only PC report and the prompt built from it. |
+| `app/Lyra.cs`, `app/LyraInfo.cs` | Earlier launcher and info-report programs. |
 | `app/SheetUrl.cs` | Reads the character sheet address from a local file. |
 | `app/Lyra.ico` | Icon. |
 | `tools/brave_check.js` | Small puppeteer-core check that drives Brave on a test page. |
@@ -24,8 +25,10 @@ Compiled `.exe` files, WebView2 runtime DLLs, rendered frames, audio and MP4 fil
 The app is compiled with the .NET Framework C# compiler that ships with Windows. The WebView2 DLLs (`Microsoft.Web.WebView2.Core.dll`, `Microsoft.Web.WebView2.WinForms.dll`, `WebView2Loader.dll`) must be next to the executable.
 
 ```powershell
-csc /nologo /target:winexe /r:System.Windows.Forms.dll /r:System.Drawing.dll /r:Microsoft.Web.WebView2.Core.dll /r:Microsoft.Web.WebView2.WinForms.dll /win32icon:Lyra.ico /out:LyraApp.exe LyraApp.cs SheetUrl.cs
+csc /nologo /target:winexe /r:System.Windows.Forms.dll /r:System.Drawing.dll /r:Microsoft.Web.WebView2.Core.dll /r:Microsoft.Web.WebView2.WinForms.dll /win32icon:Lyra.ico /resource:LyraInfo.ps1 /out:LyraApp.exe LyraApp.cs SheetUrl.cs PcReport.cs
 ```
+
+**Report + AI prompt** collects the report, puts it into a ready prompt and copies it to the clipboard. Nothing is sent anywhere. Read it before you paste it: it lists installed programs and local IP addresses.
 
 The character sheet is optional, and the author's own sheet is private. To show a sheet in the window, put its `https` address on the first line of `lyra-sheet.txt` next to `LyraApp.exe`. Git ignores that file. Without it the buttons still work.
 
@@ -40,7 +43,7 @@ Run it from the folder that contains the WebView2 DLLs. Buttons that need admini
 
 ## Progress journal
 
-Lyra keeps a journal and a progress level in percent. Small tasks add 1–3%, large work adds 5%. Mistakes are written to the journal as lessons and never lower the level.
+The project has a journal and a progress level in percent. They are updated by hand on the author's private character sheet and are not part of the download. Small tasks add 1–3%, large work adds 5%. Mistakes are written to the journal as lessons and never lower the level.
 
 ## Video
 

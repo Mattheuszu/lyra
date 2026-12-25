@@ -61,6 +61,7 @@ class LyraApp : Form
         bar.Padding = new Padding(8);
         bar.BackColor = Color.FromArgb(22, 20, 34);
 
+        AddButton(bar, "Report + AI prompt", BuildPrompt);
         // Two grouped buttons: one for hardware (rows 4-9), one for security (rows 0-3, one UAC prompt).
         AddButton(bar, "Hardware", () => RunGroup("Hardware", 4, 9));
         AddButton(bar, "Security (admin)", () => RunGroup("Security", 0, 3));
@@ -107,6 +108,32 @@ class LyraApp : Form
         b.TextAlign = ContentAlignment.MiddleCenter;
         b.Click += (s, e) => action();
         bar.Controls.Add(b);
+    }
+
+    // Collects the read-only report, puts it into a ready prompt and copies that to the clipboard.
+    // Nothing is sent anywhere: the user reads the prompt and pastes it into an agent themselves.
+    void BuildPrompt()
+    {
+        output.Text = "Collecting the report ... (10-30 seconds)";
+        Application.DoEvents();
+        string text;
+        if (!PcReport.TryCollect(out text))
+        {
+            output.Text = "No report\r\n\r\n" + text;
+            return;
+        }
+        string prompt = PcReport.ToPrompt(text);
+        string status = "Prompt copied. Paste it into any AI agent.";
+        try
+        {
+            Clipboard.SetDataObject(prompt, true, 10, 100);
+        }
+        catch (System.Runtime.InteropServices.ExternalException)
+        {
+            status = "The clipboard is busy. Select the text below the line and copy it yourself.";
+        }
+        output.Text = status + "\r\nRead it first: it lists your programs and local IP addresses.\r\n" +
+            "----------------------------------------\r\n" + prompt;
     }
 
     // Antivirus scan: never runs by itself. It starts only after a Yes in the dialog below.

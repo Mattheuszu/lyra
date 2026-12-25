@@ -1,8 +1,6 @@
 using System;
-using System.Diagnostics;
 using System.Drawing;
 using System.IO;
-using System.Reflection;
 using System.Text;
 using System.Windows.Forms;
 
@@ -66,7 +64,14 @@ class LyraInfo : Form
     {
         output.Text = "Collecting ... (10-30 seconds)";
         Application.DoEvents();
-        lastReport = RunScript();
+        string text;
+        if (!PcReport.TryCollect(out text))
+        {
+            lastReport = "";
+            output.Text = text;
+            return;
+        }
+        lastReport = "Lyra · PC info\r\n" + text;
         output.Text = lastReport;
     }
 
@@ -82,39 +87,6 @@ class LyraInfo : Form
             "Lyra_PC_info_" + DateTime.Now.ToString("yyyyMMdd_HHmm") + ".txt");
         File.WriteAllText(file, lastReport, Encoding.UTF8);
         output.Text = "Saved: " + file + "\r\n\r\n" + lastReport;
-    }
-
-    // Runs the embedded script with PowerShell and returns what it printed.
-    static string RunScript()
-    {
-        try
-        {
-            string script;
-            using (Stream s = Assembly.GetExecutingAssembly().GetManifestResourceStream("LyraInfo.ps1"))
-            using (StreamReader r = new StreamReader(s, Encoding.UTF8))
-            {
-                script = r.ReadToEnd();
-            }
-            string encoded = Convert.ToBase64String(Encoding.Unicode.GetBytes(script));
-
-            ProcessStartInfo psi = new ProcessStartInfo();
-            psi.FileName = "powershell.exe";
-            psi.Arguments = "-NoProfile -ExecutionPolicy Bypass -EncodedCommand " + encoded;
-            psi.RedirectStandardOutput = true;
-            psi.StandardOutputEncoding = Encoding.UTF8;
-            psi.UseShellExecute = false;
-            psi.CreateNoWindow = true;
-            using (Process p = Process.Start(psi))
-            {
-                string text = p.StandardOutput.ReadToEnd();
-                p.WaitForExit();
-                return "Lyra · PC info\r\n" + text.Trim();
-            }
-        }
-        catch (Exception ex)
-        {
-            return "error: " + ex.Message;
-        }
     }
 
     [STAThread]
