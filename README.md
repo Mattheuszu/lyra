@@ -10,6 +10,7 @@ Lyra reads your Windows PC first and changes nothing. It turns the report into a
 |---|---|
 | `app/LyraApp.cs` | Main WinForms program (WebView2 window with the Lyra character sheet and quick-action buttons). |
 | `app/Lyra.cs`, `app/LyraInfo.cs`, `app/LyraInfo.ps1` | Earlier launcher and info-report programs. |
+| `app/SheetUrl.cs` | Reads the character sheet address from a local file. |
 | `app/Lyra.ico` | Icon. |
 | `tools/brave_check.js` | Small puppeteer-core check that drives Brave on a test page. |
 | `CLAUDE.md` | Rules Claude Code loads when it works in this folder. |
@@ -23,8 +24,10 @@ Compiled `.exe` files, WebView2 runtime DLLs, rendered frames, audio and MP4 fil
 The app is compiled with the .NET Framework C# compiler that ships with Windows. The WebView2 DLLs (`Microsoft.Web.WebView2.Core.dll`, `Microsoft.Web.WebView2.WinForms.dll`, `WebView2Loader.dll`) must be next to the executable.
 
 ```powershell
-csc /nologo /target:winexe /r:System.Windows.Forms.dll /r:System.Drawing.dll /r:Microsoft.Web.WebView2.Core.dll /r:Microsoft.Web.WebView2.WinForms.dll /win32icon:Lyra.ico /out:LyraApp.exe LyraApp.cs
+csc /nologo /target:winexe /r:System.Windows.Forms.dll /r:System.Drawing.dll /r:Microsoft.Web.WebView2.Core.dll /r:Microsoft.Web.WebView2.WinForms.dll /win32icon:Lyra.ico /out:LyraApp.exe LyraApp.cs SheetUrl.cs
 ```
+
+The character sheet is optional, and the author's own sheet is private. To show a sheet in the window, put its `https` address on the first line of `lyra-sheet.txt` next to `LyraApp.exe`. Git ignores that file. Without it the buttons still work.
 
 Run it from the folder that contains the WebView2 DLLs. Buttons that need administrator rights (Security checks, Wi-Fi report) trigger a UAC prompt, and you must approve it yourself.
 

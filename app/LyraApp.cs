@@ -11,7 +11,12 @@ using Microsoft.Web.WebView2.WinForms;
 // Windows asks with a UAC prompt, once per run (the report asks once for all admin checks).
 class LyraApp : Form
 {
-    const string Url = "https://claude.ai/artifact/GuNfsPgSiDsZNYZq6Zh3TL";
+    const string NoSheetPage =
+        "<body style='background:#0e0c16;color:#e0def4;font:16px Consolas,monospace;padding:40px'>" +
+        "<h2 style='color:#c4a7e7'>No character sheet is connected</h2>" +
+        "<p>The buttons above work without it.</p>" +
+        "<p>To show a sheet here, put its https address on the first line of <b>" + SheetUrl.FileName + "</b> " +
+        "next to LyraApp.exe, then press Reload sheet.</p></body>";
 
     static readonly string[,] Checks =
     {
@@ -63,14 +68,14 @@ class LyraApp : Form
         AddButton(bar, "Internet speed", RunSpeedTest);
         AddButton(bar, "Empty Recycle Bin", RunEmptyRecycleBin);
         AddButton(bar, "Antivirus scan", RunAntivirusScan);
-        AddButton(bar, "Reload sheet", () => { if (web.CoreWebView2 != null) web.CoreWebView2.Reload(); });
+        AddButton(bar, "Reload sheet", OpenSheet);
 
         web = new WebView2();
         web.Dock = DockStyle.Fill;
         Load += async (s, e) =>
         {
             await web.EnsureCoreWebView2Async(null);
-            web.CoreWebView2.Navigate(Url);
+            OpenSheet();
         };
 
         // Order matters for docking: bottom and top first, the sheet fills the rest.
@@ -78,6 +83,14 @@ class LyraApp : Form
         Controls.Add(bar);
         Controls.Add(output);
 
+    }
+
+    void OpenSheet()
+    {
+        if (web.CoreWebView2 == null) return;
+        string url = SheetUrl.Read();
+        if (url != null) web.CoreWebView2.Navigate(url);
+        else web.CoreWebView2.NavigateToString(NoSheetPage);
     }
 
     void AddButton(FlowLayoutPanel bar, string label, Action action)
