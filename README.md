@@ -12,6 +12,8 @@ Lyra reads your Windows PC first and changes nothing. It turns the report into a
 | `app/Lyra.cs`, `app/LyraInfo.cs`, `app/LyraInfo.ps1` | Earlier launcher and info-report programs. |
 | `app/Lyra.ico` | Icon. |
 | `tools/brave_check.js` | Small puppeteer-core check that drives Brave on a test page. |
+| `CLAUDE.md` | Rules Claude Code loads when it works in this folder. |
+| `.claude/` | The `pc-diagnostics` skill and a guard hook that blocks or questions a set of risky shell commands. It catches mistakes; it is not a sandbox. |
 | `video/` | Scripts and files for the animated intro video: HTML scene, timed narration timeline, subtitles, voice generator, music generator, and the 60 fps renderer and mixer. |
 
 Compiled `.exe` files, WebView2 runtime DLLs, rendered frames, audio and MP4 files are not stored in the repository.
