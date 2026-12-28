@@ -74,7 +74,7 @@ What it does not do:
 - Results go to the AI app you use, and from there to its model. The user name, the PC name, account IDs, email addresses, MAC addresses, local IPv4 addresses and all IPv6 addresses are replaced with labels first. This is best effort: program names and the text of Windows events stay readable.
 - It does not work with apps that only accept a server on the internet.
 
-Tests: `node --test mcp/test.js`. They start the real server and read the PC they run on.
+Tests: `node --test mcp/test.js`. They start the real server and read the PC they run on. GitHub runs them on a clean Windows PC for every pull request.
 
 ## Safety rules
 

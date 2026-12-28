@@ -27,6 +27,7 @@ When something goes wrong, note what happened and why. If a rule would have prev
 - `mcp/`: MCP server without dependencies. `checks.ps1` reads the PC, `redact.js` hides personal details, `pack.ps1` builds `dist/lyra.mcpb`.
 - `.claude-plugin/`: plugin and marketplace manifests. The version is in `plugin.json`, `mcp/manifest.json` and `mcp/server.js`: change all three.
 - `.claude/`: the skill, the guard hook and its tests.
+- `.github/workflows/test.yml`: runs both test sets on Windows for every pull request and checks that the three versions match.
 - `video/`: intro video pipeline. `tools/`: small checks.
 
 ## Working on the code

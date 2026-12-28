@@ -1,0 +1,41 @@
+# Runs the MCP server and guard tests on a clean Windows PC from GitHub.
+# The steps start from PowerShell 7 on purpose: the checks must still work with Windows PowerShell 5.1.
+name: Tests
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [18, 24]
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ matrix.node }}
+      - name: MCP server
+        run: node --test mcp/test.js
+      - name: Guard hook
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File .claude/hooks/test-guard.ps1
+      - name: Versions match
+        run: |
+          $plugin = (Get-Content .claude-plugin/plugin.json -Raw | ConvertFrom-Json).version
+          $bundle = (Get-Content mcp/manifest.json -Raw | ConvertFrom-Json).version
+          $server = [regex]::Match((Get-Content mcp/server.js -Raw), "version: '([^']+)'").Groups[1].Value
+          "plugin $plugin, bundle $bundle, server $server"
+          if ($plugin -ne $bundle -or $plugin -ne $server) { throw 'The three versions differ.' }
