@@ -1,7 +1,7 @@
 {
   "name": "lyra",
   "displayName": "Lyra PC assistant",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Reads the state of a Windows PC and explains what is wrong. Read-only tools, personal details are hidden, every fix waits for your yes. Beta.",
   "author": { "name": "Lyra Project", "url": "https://github.com/Mattheuszu/lyra" },
   "homepage": "https://github.com/Mattheuszu/lyra",

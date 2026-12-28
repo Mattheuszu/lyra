@@ -11,11 +11,22 @@ function GB($bytes) { '{0:0.0} GB' -f ($bytes / 1GB) }
 function Stamp($time) { if ($time) { ([datetime]$time).ToString('yyyy-MM-dd HH:mm') } else { 'unknown' } }
 
 function Get-Load {
+    # Two raw counter readings, so that the total covers the same seconds as the list of programs.
+    # The ready-made percentage is a single moment and can show 0 % on a busy PC.
+    $cpuBefore = Get-CimInstance Win32_PerfRawData_PerfOS_Processor -Filter "Name='_Total'"
     $before = @{}
     foreach ($p in Get-Process) { if ($null -ne $p.CPU) { $before[$p.Id] = $p.CPU } }
     $watch = [Diagnostics.Stopwatch]::StartNew()
     Start-Sleep -Milliseconds 2500
     $after = @(Get-Process | Where-Object { $_.Id -ne 0 -and $_.Id -ne $PID })
+    $watch.Stop()
+    $cpuAfter = Get-CimInstance Win32_PerfRawData_PerfOS_Processor -Filter "Name='_Total'"
+    $cpu = $null
+    if ($cpuBefore -and $cpuAfter -and $cpuAfter.Timestamp_Sys100NS -gt $cpuBefore.Timestamp_Sys100NS) {
+        # This counter holds the idle time.
+        $idle = ($cpuAfter.PercentProcessorTime - $cpuBefore.PercentProcessorTime) / ($cpuAfter.Timestamp_Sys100NS - $cpuBefore.Timestamp_Sys100NS)
+        $cpu = [Math]::Min(100, [Math]::Max(0, 100 * (1 - $idle)))
+    }
     $share = 100 / ($watch.Elapsed.TotalSeconds * [Environment]::ProcessorCount)
     $rows = $after | Group-Object ProcessName | ForEach-Object {
         $used = 0.0; $memory = 0.0
@@ -26,12 +37,11 @@ function Get-Load {
         [pscustomobject]@{ Name = $_.Name; Count = $_.Count; Cpu = $used * $share; Memory = $memory }
     }
     $os = Get-CimInstance Win32_OperatingSystem
-    $cpu = Get-CimInstance Win32_PerfFormattedData_PerfOS_Processor -Filter "Name='_Total'"
-    'CPU now: ' + $(if ($cpu) { [string]$cpu.PercentProcessorTime + ' %' } else { 'could not read' })
+    'CPU in use: ' + $(if ($null -ne $cpu) { '{0:0.0} %, measured over about 2.5 seconds' -f $cpu } else { 'could not read' })
     'Memory in use: {0:0.0} of {1:0.0} GB' -f (($os.TotalVisibleMemorySize - $os.FreePhysicalMemory) / 1MB), ($os.TotalVisibleMemorySize / 1MB)
     'Running since: ' + (Stamp $os.LastBootUpTime)
     ''
-    'Most CPU, measured over 2.5 seconds (share of the whole processor):'
+    'Most CPU in the same time (share of the whole processor):'
     $busy = @($rows | Where-Object { $_.Cpu -ge 0.5 } | Sort-Object Cpu -Descending | Select-Object -First 8)
     if ($busy.Count) { $busy | ForEach-Object { '  {0}: {1:0.0} %, processes: {2}' -f $_.Name, $_.Cpu, $_.Count } } else { '  nothing above 0.5 %' }
     ''

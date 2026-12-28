@@ -7,7 +7,7 @@ const path = require('node:path');
 const readline = require('node:readline');
 const { forThisPc } = require('./redact.js');
 
-const SERVER = { name: 'lyra', title: 'Lyra PC assistant', version: '0.1.0' };
+const SERVER = { name: 'lyra', title: 'Lyra PC assistant', version: '0.1.1' };
 const MODERN = '2026-07-28';
 const LEGACY = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05'];
 const META = 'io.modelcontextprotocol/';

@@ -127,6 +127,18 @@ test('a cancelled request gets no answer', async () => {
   await s.stop();
 });
 
+test('processor load matches a known load', { skip: process.platform !== 'win32' }, async () => {
+  const s = start();
+  const busy = spawn(process.execPath, ['-e', 'const end = Date.now() + 15000; while (Date.now() < end);']);
+  try {
+    const text = (await s.call('current_load')).result.content[0].text;
+    const total = Number(/CPU in use: ([\d.]+) %/.exec(text)?.[1]);
+    const list = [.../^ {2}.+?: ([\d.]+) %, processes/gm[Symbol.matchAll](text)].reduce((sum, m) => sum + Number(m[1]), 0);
+    assert.ok(total >= 50 / os.cpus().length, `one busy thread, but the total is ${total} %`);
+    assert.ok(total + 5 >= list, `the total is ${total} %, but the programs add up to ${list} %`);
+  } finally { busy.kill(); await s.stop(); }
+});
+
 test('works when the parent process points to PowerShell 7 modules', { skip: process.platform !== 'win32' }, async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lyra-test-'));
   try {

@@ -2,7 +2,7 @@
   "manifest_version": "0.3",
   "name": "lyra",
   "display_name": "Lyra PC assistant",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Reads the state of this Windows PC so Claude can explain what is wrong. Changes nothing.",
   "long_description": "Lyra gives Claude seven read-only checks: a general report, current load, disk space, recent errors, startup programs, security status and a network check. It has no tool that runs a free command, and nothing on the PC is changed. The user name, the PC name, account IDs, email addresses, MAC addresses, local IPv4 addresses and all IPv6 addresses are replaced with labels before a result leaves the PC. This is best effort: program names and event texts stay readable. Beta.",
   "author": { "name": "Lyra Project", "url": "https://github.com/Mattheuszu/lyra" },
