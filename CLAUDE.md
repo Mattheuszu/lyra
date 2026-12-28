@@ -24,6 +24,8 @@ When something goes wrong, note what happened and why. If a rule would have prev
 
 - `app/LyraApp.cs`: main WinForms program. `Checks` holds the check list; admin checks go through `RunElevated` (one UAC prompt).
 - `app/LyraInfo.ps1`: read-only PC report, no admin rights. The skill and `PcReport.cs` use it.
+- `mcp/`: MCP server without dependencies. `checks.ps1` reads the PC, `redact.js` hides personal details, `pack.ps1` builds `dist/lyra.mcpb`.
+- `.claude-plugin/`: plugin and marketplace manifests. The version is in `plugin.json`, `mcp/manifest.json` and `mcp/server.js`: change all three.
 - `.claude/`: the skill, the guard hook and its tests.
 - `video/`: intro video pipeline. `tools/`: small checks.
 
@@ -32,5 +34,6 @@ When something goes wrong, note what happened and why. If a rule would have prev
 - Build command: see `README.md`. The code must compile with the .NET Framework `csc`, so C# 5 syntax only.
 - PowerShell must run on Windows PowerShell 5.1. Keep `.ps1` files ASCII.
 - After changing the guard hook, run `powershell -NoProfile -ExecutionPolicy Bypass -File .claude/hooks/test-guard.ps1`.
+- After changing `mcp/` or `app/LyraInfo.ps1`, run `node --test mcp/test.js`. MCP tools stay read-only: no tool may run a free command or change the PC.
 - Do not put real attack commands into the hook or its tests. Defender blocks them, and it is right to.
 - This repository is public. Do not commit PC reports, personal paths, emails or keys. Commit and push only when the user asks.

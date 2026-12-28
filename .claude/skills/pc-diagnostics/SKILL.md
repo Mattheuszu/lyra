@@ -1,6 +1,14 @@
 ---
 name: pc-diagnostics
 description: Read-only diagnosis of a Windows PC. Use when the user says their computer is slow, hot, loud, unstable, short on disk space or has network trouble, or asks for a PC check, health report or upgrade advice.
+hooks:
+  PreToolUse:
+    - matcher: "Bash|PowerShell"
+      hooks:
+        - type: command
+          shell: powershell
+          command: '$root = if ($env:CLAUDE_PLUGIN_ROOT) { $env:CLAUDE_PLUGIN_ROOT } else { $env:CLAUDE_PROJECT_DIR }; powershell -NoProfile -ExecutionPolicy Bypass -File "$root/.claude/hooks/guard.ps1"; exit $LASTEXITCODE'
+          timeout: 15
 ---
 
 # PC diagnostics
@@ -9,7 +17,9 @@ Find the likely cause from facts, without changing anything.
 
 ## 1. Collect
 
-Run from the repository root:
+If the Lyra tools are available (`pc_report`, `current_load`, `disk_space`, `recent_errors`, `startup_programs`, `security_status`, `network_check`), use them: they are read-only and hide personal details. Start with `pc_report`, then only the ones that fit the symptom, and skip the commands in part 2 that they cover.
+
+Without them, run from the repository root:
 
 ```
 powershell -NoProfile -ExecutionPolicy Bypass -File app/LyraInfo.ps1
@@ -17,7 +27,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File app/LyraInfo.ps1
 
 It covers Windows, activation, board and BIOS, CPU, memory, graphics, disks, network, Defender, startup and installed programs.
 
-The report contains local IP addresses and program names. Keep it in the conversation. Do not save it into the repository or send it anywhere.
+The script's report contains local IP addresses and program names. Keep it in the conversation. Do not save it into the repository or send it anywhere.
 
 ## 2. Follow the symptom
 

@@ -1,0 +1,15 @@
+{
+  "name": "lyra",
+  "displayName": "Lyra PC assistant",
+  "version": "0.1.0",
+  "description": "Reads the state of a Windows PC and explains what is wrong. Read-only tools, personal details are hidden, every fix waits for your yes. Beta.",
+  "author": { "name": "Lyra Project", "url": "https://github.com/Mattheuszu/lyra" },
+  "homepage": "https://github.com/Mattheuszu/lyra",
+  "repository": "https://github.com/Mattheuszu/lyra",
+  "license": "MIT",
+  "keywords": ["windows", "diagnostics", "pc", "mcp"],
+  "skills": ["./.claude/skills/"],
+  "mcpServers": {
+    "lyra": { "command": "node", "args": ["${CLAUDE_PLUGIN_ROOT}/mcp/server.js"] }
+  }
+}

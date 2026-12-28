@@ -1,0 +1,28 @@
+{
+  "manifest_version": "0.3",
+  "name": "lyra",
+  "display_name": "Lyra PC assistant",
+  "version": "0.1.0",
+  "description": "Reads the state of this Windows PC so Claude can explain what is wrong. Changes nothing.",
+  "long_description": "Lyra gives Claude seven read-only checks: a general report, current load, disk space, recent errors, startup programs, security status and a network check. It has no tool that runs a free command, and nothing on the PC is changed. The user name, the PC name, account IDs, email addresses, MAC addresses, local IPv4 addresses and all IPv6 addresses are replaced with labels before a result leaves the PC. This is best effort: program names and event texts stay readable. Beta.",
+  "author": { "name": "Lyra Project", "url": "https://github.com/Mattheuszu/lyra" },
+  "repository": { "type": "git", "url": "https://github.com/Mattheuszu/lyra" },
+  "license": "MIT",
+  "icon": "icon.png",
+  "keywords": ["windows", "diagnostics", "pc"],
+  "server": {
+    "type": "node",
+    "entry_point": "mcp/server.js",
+    "mcp_config": { "command": "node", "args": ["${__dirname}/mcp/server.js"], "env": {} }
+  },
+  "tools": [
+    { "name": "pc_report", "description": "General overview of the PC" },
+    { "name": "current_load", "description": "What uses the processor and memory right now" },
+    { "name": "disk_space", "description": "Free space and places that often fill up" },
+    { "name": "recent_errors", "description": "Windows errors and crashes, grouped" },
+    { "name": "startup_programs", "description": "Programs that start with Windows" },
+    { "name": "security_status", "description": "Antivirus, firewall, updates" },
+    { "name": "network_check", "description": "Router or internet: where the problem is" }
+  ],
+  "compatibility": { "platforms": ["win32"], "runtimes": { "node": ">=18.0.0" } }
+}

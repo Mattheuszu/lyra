@@ -1,0 +1,8 @@
+{
+  "name": "lyra",
+  "description": "Lyra, a read-first PC assistant for Windows",
+  "owner": { "name": "Lyra Project" },
+  "plugins": [
+    { "name": "lyra", "source": "./", "description": "Reads the state of a Windows PC and explains what is wrong. Read-only." }
+  ]
+}
