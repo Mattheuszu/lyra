@@ -47,6 +47,7 @@ test('redactor removes personal details', () => {
     'to 2001:db8::1 failed': 'to [ip address] failed',
     'fe80::1: no answer': '[ip address]: no answer',
     'net 2001:db8::': 'net [ip address]',
+    'from ::ffff:192.168.0.5 port 80': 'from [ip address]:[local ip] port 80',
     'SID S-1-12-1-111-222-333-444': 'SID [account id]',
     'SID S-1-5-21-1111-22': 'SID [account id]',
     'KIMS-RIG\\otheruser logged on': '[this pc]\\[user] logged on',
@@ -58,7 +59,7 @@ test('redactor removes personal details', () => {
 test('redactor keeps useful values', () => {
   const clean = createRedactor({ users: ['admin', 'al'], hosts: ['PC'] });
   for (const text of ['driver 32.0.15.6094 (2026-11-02 10:15:42)', 'admin rights, PC, al dente', 'version 10.0.26300', 'id {740FE937-01F7-4482-AA62-C83F0AD3D6D0}',
-    '\\\\?\\Volume{1}\\', '1.1.1.1: 6 ms', 'at 10:15:42 std::vector ::1', 'C:\\Windows\\System32', 'error 0x80073D02']) assert.equal(clean(text), text);
+    '\\\\?\\Volume{1}\\', '1.1.1.1: 6 ms', 'at 10:15:42 std::vector ::1', '::ffff:8.8.8.8', 'C:\\Windows\\System32', 'error 0x80073D02']) assert.equal(clean(text), text);
 });
 
 test('checks.ps1 is ASCII and has no changing commands', () => {

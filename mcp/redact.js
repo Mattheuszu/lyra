@@ -30,10 +30,10 @@ function createRedactor({ users = [], hosts = [] } = {}) {
     [/\bS-1-(?:5-21|12-1)-\d[\d-]*/g, '[account id]'],
     [/[^\s@"'<>()\[\]]+@[^\s@"'<>()\[\]]+\.[a-z]{2,}/gi, '[email]'],
     [/\b(?:[0-9a-f]{2}[:-]){5}[0-9a-f]{2}\b/gi, '[mac address]'],
-    // Anything with two colons can be an IPv6 address. Node decides, so times such as 10:15:42 stay.
-    [/(?<![\w:.])([0-9a-f]*:[0-9a-f]*:[0-9a-f:]*)(?:%\w+)?(?!\w)/gi, hideIPv6],
-    // Private, carrier and link-local ranges only: other dotted numbers are usually driver versions.
+    // Private, carrier and link-local ranges only: other dotted numbers are usually driver versions. Before IPv6, for ::ffff:192.168.0.5.
     [/(?<![\d.])(?:10\.\d{1,3}|192\.168|169\.254|172\.(?:1[6-9]|2\d|3[01])|100\.(?:6[4-9]|[7-9]\d|1[01]\d|12[0-7]))\.\d{1,3}\.\d{1,3}(?![\d.]*\d)/g, '[local ip]'],
+    // Anything with two colons can be an IPv6 address. Node decides, so times such as 10:15:42 stay.
+    [/(?<![\w:.])([0-9a-f]*:[0-9a-f]*:[0-9a-f:]*)(?:%\w+)?(?![\w:]|\.\d)/gi, hideIPv6],
     [/(?<![\w:\\])\\\\(?![.?\\])[^\\/\s"'<>|:,;()[\]]+/g, '\\\\[server]'],
   ];
   const names = (list, label) => {
