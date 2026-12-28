@@ -73,7 +73,7 @@ while T0+k*BAR<L-1.5:
     k+=1
 # --- effects, each tied to a picture
 def whoosh(t,d=.75,g=.16,up=1): x=sweep(d,350 if up else 2600,2600 if up else 350,.7); add(sfx,t,fade(x,d*.55,d*.42),0,g,.3)
-for a in [11.35,14.45,33.6,46.0,50.15,58.45,73.3,79.4]: whoosh(a)
+for a in [11.35,14.45,33.6,46.0,50.15,58.45,73.3,word('thank')-.2]: whoosh(a)
 def tick(t,g=.05,f=3100): x=tt(.022); add(sfx,t,np.sin(2*np.pi*f*x)*np.exp(-x*260)+.5*rng.standard_normal(len(x))*np.exp(-x*420),0,g)
 def pop(t,m=76,g=.10,pan=0): add(sfx,t,pluck(m,.5,8),pan,g,.35)
 for a,m in [(word('made'),69),(word('copied'),72),(word('pasted'),76)]: pop(a,m)
@@ -98,10 +98,11 @@ x=sweep(2.5,300,3800,.45)*np.linspace(0,1,int(2.5*SR))**1.8; add(sfx,67.0,fade(x
 for i,m in enumerate([72,79,84,88]): add(sfx,69.5+i*.06,bell(m,2.2),.1+i*.12,.09,.8)
 add(sfx,69.5,boom(1.4,100,40),0,.40)
 for i,m in enumerate([84,91]): add(sfx,word('test',69.6)-.08+i*.09,bell(m,1.6),.4,.08,.7)
+for i,m in enumerate([76,83,88]): add(sfx,word('opus')-.1+i*.08,bell(m,2.4),(i-1)*.4,.08,.8)
 pop(word('beta')-.15,72,.09,-.2); pop(word('code',75)-.1,76,.09,.2)
 c0=word('install')-.15
 for i in range(49): tick(c0+1.25*i/49,.035,2500+rng.random()*900)
-for i,m in enumerate([79,84,88]): add(sfx,81.05+i*.09,bell(m,3.0),(i-1)*.4,.08,.9)
+for i,m in enumerate([79,84,88]): add(sfx,word('thank')+1.45+i*.09,bell(m,3.0),(i-1)*.4,.08,.9)
 for i,m in enumerate([60,67,72,76,79,84,91]): add(sfx,word('thank')-.1+i*.07,bell(m,3.2),-.6+i*.2,.075,.9)
 add(sfx,word('thank')-.1,boom(2.2,90,36),0,.38,.1)
 # --- space around the sounds

@@ -11,9 +11,9 @@ CLIPS = [  # id, text, pause before (s), pause after (s)
  ('d', "I have seven checks. Hardware and Windows. Processor and memory load. Disk space. Errors and crashes. Startup programs. Security. And the network.", 0.5, 1.4),
  ('e', "I only read. I have no tool that can change your PC. And when I recognise a name, an account ID, or a local address, I replace it with a label before the AI sees it.", 0.5, 1.2),
  ('f', "I make mistakes, too. Once, I reported zero percent processor load, while programs were running. All my tests had passed. Now I measure for about two and a half seconds, and a new test checks the number itself.", 0.5, 1.2),
- ('g', "I'm still in beta, and my code is open. You can install me in Claude Code with one command. Thank you for watching!", 0.5, 4.0),
+ ('g', "I was optimized with Claude Opus five point six. I'm still in beta, and my code is open. You can install me in Claude Code with one command. Thank you for watching!", 0.5, 4.0),
 ]
-SHOW = [('zero percent', '0 %'), ('two and a half seconds', '2.5 seconds')]
+SHOW = [('zero percent', '0 %'), ('two and a half seconds', '2.5 seconds'), ('five point six', '5.6'), ('recognise', 'recognize')]
 def synth(i):
     cid, text = CLIPS[i][0], CLIPS[i][1]; cache = os.path.join(OUT, cid + '.json')
     if os.path.exists(cache):
