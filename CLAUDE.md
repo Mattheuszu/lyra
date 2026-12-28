@@ -28,7 +28,8 @@ When something goes wrong, note what happened and why. If a rule would have prev
 - `.claude-plugin/`: plugin and marketplace manifests. The version is in `plugin.json`, `mcp/manifest.json` and `mcp/server.js`: change all three.
 - `.claude/`: the skill, the guard hook and its tests.
 - `.github/workflows/test.yml`: runs both test sets on Windows for every pull request and checks that the three versions match.
-- `video/`: intro video pipeline. `tools/`: small checks.
+- `look/`: Lyra's 3D drawing (`lyra3d.js`), the portrait with moods (`portrait.js`), a demo page and a test. `video/v4/` uses the same drawing.
+- `video/v4/`: current project video, see its README. `video/`: first intro video. `tools/`: small checks.
 
 ## Working on the code
 
@@ -36,5 +37,6 @@ When something goes wrong, note what happened and why. If a rule would have prev
 - PowerShell must run on Windows PowerShell 5.1. Keep `.ps1` files ASCII.
 - After changing the guard hook, run `powershell -NoProfile -ExecutionPolicy Bypass -File .claude/hooks/test-guard.ps1`.
 - After changing `mcp/` or `app/LyraInfo.ps1`, run `node --test mcp/test.js`. MCP tools stay read-only: no tool may run a free command or change the PC.
+- After changing `look/`, run `node look/test.js` (needs a graphics card and `npm ci --ignore-scripts` in `video/v4`).
 - Do not put real attack commands into the hook or its tests. Defender blocks them, and it is right to.
 - This repository is public. Do not commit PC reports, personal paths, emails or keys. Commit and push only when the user asks.

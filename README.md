@@ -1,5 +1,7 @@
 # Lyra
 
+![Lyra, a pink 3D planet with a face, a ring and a small moon](docs/lyra.jpg)
+
 Lyra is a PC assistant built with Claude. It is in **beta**.
 
 Lyra reads your Windows PC first and changes nothing. It turns the report into a ready prompt. You paste that prompt into any AI agent, and the agent analyses the PC, ranks the problems and explains each fix in plain words. Every change waits for your explicit yes.
@@ -15,10 +17,12 @@ Lyra reads your Windows PC first and changes nothing. It turns the report into a
 | `app/Lyra.cs`, `app/LyraInfo.cs` | Earlier launcher and info-report programs. |
 | `app/SheetUrl.cs` | Reads the character sheet address from a local file. |
 | `app/Lyra.ico` | Icon. |
+| `look/` | Lyra herself: a 3D planet drawn by one WebGL2 shader, with 56 moods. Open `look/demo.html` in a browser. |
 | `tools/brave_check.js` | Small puppeteer-core check that drives Brave on a test page. |
 | `CLAUDE.md` | Rules Claude Code loads when it works in this folder. |
 | `.claude/` | The `pc-diagnostics` skill and a guard hook that blocks or questions a set of risky shell commands. It catches mistakes; it is not a sandbox. |
-| `video/` | Scripts and files for the animated intro video: HTML scene, timed narration timeline, subtitles, voice generator, music generator, and the 60 fps renderer and mixer. |
+| `video/v4/` | Sources of the project video: scenes, narration script, music generator and the 60 fps renderer. |
+| `video/` | The same for the earlier intro video. |
 
 Compiled `.exe` files, WebView2 runtime DLLs, rendered frames, audio and MP4 files are not stored in the repository.
 
@@ -87,20 +91,34 @@ Tests: `node --test mcp/test.js`. They start the real server and read the PC the
 
 The project has a journal and a progress level in percent. They are updated by hand on the author's private character sheet and are not part of the download. Small tasks add 1–3%, large work adds 5%. Mistakes are written to the journal as lessons and never lower the level.
 
+## Lyra's look
+
+`look/lyra3d.js` draws Lyra with a single fragment shader, without 3D models or libraries. `look/portrait.js` puts her on a page: it reads a mood such as `open · smile · bob` and moves her face there. Without WebGL2 the page keeps its flat drawing.
+
+Test: `node look/test.js`. It draws all 56 moods and needs a graphics card, so GitHub does not run it.
+
 ## Video
 
-`video/` contains the pipeline for the intro video:
+`video/v4/` holds the sources of the current project video. How to build it is in [video/v4/README.md](video/v4/README.md).
+
+`video/` also keeps the pipeline for the first intro video:
 
 1. `voice2.py` generates timed narration with ElevenLabs (`with-timestamps` endpoint). It reads the API key from the `ELEVENLABS_API_KEY` environment variable and never writes it to disk. It writes `timeline.json`, `timeline.js` and the SRT subtitles.
 2. `intro3.html` is the animated scene page. It uses `timeline.js` for timing and draws burned-in subtitles.
 3. `render60v3.ps1` captures frames from headless Chromium at 60 fps.
 4. `mix_v3.ps1` combines the frames with the narration and music using ffmpeg.
 
-Paths inside the scripts point to the machine where the video was made. Adjust them before running elsewhere.
+Paths inside these older scripts point to the machine where the video was made. Adjust them before running elsewhere.
 
 ## Status
 
 Beta. The MCP server was tested on one Windows 11 PC with Claude Code and the MCP Inspector (old and current protocol). Not yet verified: installing the bundle in the Claude desktop app, Google Antigravity, the Wi-Fi report button, and the Lyra character sheet's diagnosis prompt when run in a live browser session.
+
+## Made with
+
+Lyra is developed with **Claude Opus 5.6** in Claude Code: the MCP server, the plugin, the guard hook, the 3D look and the project video. The first two commits were made with Claude Haiku 5.5. Every commit names its model. The voice in the videos comes from ElevenLabs.
+
+You do not need this model to use Lyra. The MCP server works with the model of your own AI app.
 
 ## License
 
