@@ -56,6 +56,29 @@ test('redactor removes personal details', () => {
   for (const [text, expected] of Object.entries(cases)) assert.equal(clean(text), expected);
 });
 
+test('redactor hides every private address range up to its edges', () => {
+  const clean = createRedactor();
+  const hidden = ['10.0.0.0', '10.255.255.255', '192.168.0.0', '192.168.255.255', '169.254.0.0', '169.254.255.255'];
+  const kept = ['9.255.255.255', '11.0.0.0', '192.167.255.255', '192.169.0.0', '169.253.255.255', '169.255.0.0'];
+  // Every second number, because one missing part of a range is easy to overlook.
+  for (let n = 0; n <= 255; n++) {
+    (n >= 16 && n <= 31 ? hidden : kept).push(`172.${n}.5.4`);
+    (n >= 64 && n <= 127 ? hidden : kept).push(`100.${n}.5.4`);
+  }
+  for (const ip of hidden) assert.equal(clean(`at ${ip} now`), 'at [local ip] now', ip);
+  for (const ip of kept) assert.equal(clean(`at ${ip} now`), `at ${ip} now`);
+});
+
+test('redactor hides a whole name when another name is part of it', () => {
+  for (const users of [['Ann', 'Ann Lee'], ['Ann Lee', 'Ann']]) {
+    const clean = createRedactor({ users });
+    assert.equal(clean('profile Ann Lee, then Ann'), 'profile [user], then [user]');
+  }
+  for (const hosts of [['RIG', 'RIG-TWO'], ['RIG-TWO', 'RIG']]) {
+    assert.equal(createRedactor({ hosts })('from RIG-TWO to RIG'), 'from [this pc] to [this pc]');
+  }
+});
+
 test('redactor keeps useful values', () => {
   const clean = createRedactor({ users: ['admin', 'al'], hosts: ['PC'] });
   for (const text of ['driver 32.0.15.6094 (2026-11-02 10:15:42)', 'admin rights, PC, al dente', 'version 10.0.26300', 'id {740FE937-01F7-4482-AA62-C83F0AD3D6D0}',
